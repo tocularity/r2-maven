@@ -4,7 +4,7 @@ export default {
     async fetch(request, env): Promise<Response> {
         const path = new URL(request.url).pathname
 
-        if (path === "" || path === "/") {
+        if (path === "" || path === "/" || path === "/index.html") {
             if (env.HTML === "true" || !env.HTML) {
                 return new Response(indexHtml(), {
                     status: 200,

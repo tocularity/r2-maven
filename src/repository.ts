@@ -16,6 +16,12 @@ export function authorize(request: Request, env: Env): boolean {
 
 export async function getArtifact(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname.slice(1)
+
+    // prevent wordpress and .well-known spam from querying R2
+    if (path.startsWith(".") || path.startsWith("wp-content") || path.endsWith(".php")) {
+        return new Response(`Artifact not found (id: ${path})`, { status: 404 })
+    }
+
     const artifact = await env.R2.get(path, {
         onlyIf: request.headers,
     })
