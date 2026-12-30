@@ -5,6 +5,8 @@ a custom maven repository made with cloudflare workers and R2
 
 i use this for projects which don't need to go onto maven central
 
+(there is also a version of this for npm registries, if you also need that: [r2-npm-registry](https://github.com/tocularity/r2-npm-registry))
+
 ## Setup
 
 - run `pnpm install`
