@@ -2,6 +2,12 @@ export function authorize(request: Request, env: Env): boolean {
     const header = request.headers.get("authorization")
     if (header) {
         const [username, password] = atob(header.replace("Basic ", "")).split(":")
+
+        if (!username || !password) {
+            // env isn't set
+            return false
+        }
+
         return cryptoEquals(env.USERNAME, username) && cryptoEquals(env.PASSWORD, password)
     } else {
         return false
@@ -23,7 +29,9 @@ export async function getArtifact(request: Request, env: Env): Promise<Response>
     headers.set("ETag", artifact.httpEtag)
 
     if ("body" in artifact) {
-        headers.set("Cache-Control", "public, max-age=604800, immutable")
+        if (env.CACHE === "true" || !env.CACHE) {
+            headers.set("Cache-Control", "public, max-age=604800, immutable")
+        }
 
         return new Response(artifact.body, {
             status: 200,

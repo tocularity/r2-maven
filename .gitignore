@@ -36,3 +36,4 @@ jspm_packages/
 
 .dev.vars
 .wrangler/
+worker-configuration.d.ts

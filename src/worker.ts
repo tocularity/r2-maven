@@ -5,13 +5,23 @@ export default {
         const path = new URL(request.url).pathname
 
         if (path === "" || path === "/") {
-            return new Response(indexHtml(), {
-                status: 200,
-                headers: {
-                    "Content-Type": "text/html",
-                    "Cache-Control": "public, max-age=86400, immutable",
-                },
-            })
+            if (env.HTML === "true" || !env.HTML) {
+                return new Response(indexHtml(), {
+                    status: 200,
+                    headers: {
+                        "Content-Type": "text/html",
+                        "Cache-Control": "public, max-age=86400, immutable",
+                    },
+                })
+            } else {
+                return new Response(null, {
+                    status: 307,
+                    headers: {
+                        Location: "https://github.com/tocularity/r2-maven",
+                        "Cache-Control": "public, max-age=86400, immutable",
+                    },
+                })
+            }
         } else {
             if (request.method === "GET") {
                 return getArtifact(request, env)
