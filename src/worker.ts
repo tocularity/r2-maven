@@ -1,4 +1,4 @@
-import { authorize, getArtifact, indexHtml, putArtifact } from "./repository"
+import { authorize, getArtifact, indexHtml, packagesHtml, putArtifact } from "./repository"
 
 export default {
     async fetch(request, env): Promise<Response> {
@@ -22,6 +22,14 @@ export default {
                     },
                 })
             }
+        } else if (path === "/packages" && (env.PACKAGES === "true" || !env.PACKAGES)) {
+            return new Response(await packagesHtml(env), {
+                status: 200,
+                headers: {
+                    "Content-Type": "text/raw",
+                    "Cache-Control": "public, max-age=30, s-maxage=0",
+                },
+            })
         } else {
             if (request.method === "GET") {
                 return getArtifact(request, env)

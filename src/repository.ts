@@ -81,6 +81,9 @@ export function indexHtml(): string {
                 background: light-dark(white, black);
                 color: light-dark(black, white);
             }
+            a:visited {
+                color: LinkText;
+            }
         </style>
     </head>
     <body>
@@ -95,7 +98,23 @@ export function indexHtml(): string {
         <br />
         <hr />
         <a href="https://toc.sh">toc.sh</a>
+        -
+        <a href="/packages">List of packages</a>
     </body>
 </html>
     `.trim()
+}
+
+export async function packagesHtml(env: Env): Promise<string> {
+    const list = await env.R2.list()
+    const artifacts = list.objects
+        .filter((artifact) => artifact.key.endsWith(".pom"))
+        .map((artifact) => {
+            const pieces = artifact.key.split("/").slice(0, -1)
+            // returns in the gradle format (group:artifact:version)
+            return `${pieces.slice(0, -2).join(".")}:${pieces[pieces.length - 2]}:${pieces[pieces.length - 1]}`
+        })
+
+    const response = artifacts.join("\n")
+    return list.truncated ? response + "\n...and more..." : response
 }
